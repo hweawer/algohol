@@ -1,0 +1,19 @@
+[project]
+name = "algohol"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+# Resolve `algorithms` and `leetcode` imports from any working directory.
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+# Treat `algorithms` and `leetcode` as first-party when sorting imports.
+src = ["."]

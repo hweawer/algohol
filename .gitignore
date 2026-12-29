@@ -3,3 +3,7 @@ cmake-build-debug
 .idea
 *.iml
 target/
+.venv/
+__pycache__/
+.pytest_cache/
+cpp/build/

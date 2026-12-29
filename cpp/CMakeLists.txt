@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
-project(algohol)
+project(algohol CXX)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    # Keeps asserts and debug symbols.
+    set(CMAKE_BUILD_TYPE Debug)
+endif()
 
 add_executable(binary_search divide_and_conqurer/binary_search.cpp)
 add_executable(count_sort divide_and_conqurer/count_sort.cpp)
@@ -34,3 +40,35 @@ add_executable(tree_traversals trees/tree_traversals.cpp)
 add_executable(binary_tree_property trees/binary_tree_property.cpp)
 add_executable(binary_tree_general_property trees/binary_tree_general_property.cpp)
 add_executable(set_with_distance_queries trees/set_with_distance_queries.cpp)
+
+enable_testing()
+
+# Programs that read stdin: io_tests/<target>/<case>.in is compared with <case>.out.
+file(GLOB io_inputs CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/io_tests io_tests/*/*.in)
+foreach(input ${io_inputs})
+    get_filename_component(target ${input} DIRECTORY)
+    get_filename_component(case ${input} NAME_WE)
+    add_test(NAME ${target}.${case}
+             COMMAND ${CMAKE_COMMAND}
+                     -DPROGRAM=$<TARGET_FILE:${target}>
+                     -DCASE=${CMAKE_CURRENT_SOURCE_DIR}/io_tests/${target}/${case}
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/io_tests/run.cmake)
+endforeach()
+
+include(FetchContent)
+set(INSTALL_GTEST OFF)
+set(BUILD_GMOCK OFF)
+FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz)
+FetchContent_MakeAvailable(googletest)
+include(GoogleTest)
+
+# One executable per problem, so that every problem can define its own Solution.
+file(GLOB unit_tests CONFIGURE_DEPENDS leetcode/*/*_test.cpp)
+foreach(source ${unit_tests})
+    get_filename_component(directory ${source} DIRECTORY)
+    get_filename_component(name ${directory} NAME)
+    add_executable(${name} ${source})
+    target_link_libraries(${name} PRIVATE GTest::gtest_main)
+    gtest_discover_tests(${name} TEST_PREFIX ${name}.)
+endforeach()
